@@ -1,290 +1,167 @@
-{% extends '@theme/layout.twig' %}
-
-{% block title %}Roberto Bendinelli — Developer & Digital Creator{% endblock %}
-
-{% block head %}
-<meta name="description" content="Roberto Bendinelli — software engineer working on web, mobile, immersive tech, and privacy systems. Selected work, writing, and press.">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Roberto Bendinelli</title>
+<meta name="description" content="Roberto Bendinelli — software engineer in Lausanne.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;800&display=swap" rel="stylesheet">
 <style>
-    /* ---------- hero ---------- */
-    .hero {
-        min-height: 92vh;
-        display: flex;
-        align-items: center;
-        padding: 8rem 0 4rem;
-        position: relative;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --pad: clamp(1.25rem, 3.5vw, 3rem); }
+    html { background: #fff; }
+    body {
+        min-height: 100vh;
+        min-height: 100svh;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4rem;
+        padding: var(--pad);
+        background: #fff;
+        color: #000;
+        font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
     }
-    .hero-inner { max-width: 980px; }
-    .hero h1 {
-        font-size: clamp(3rem, 11vw, 8.5rem);
-        line-height: .98;
-        letter-spacing: -.03em;
-        margin: 1.5rem 0 1.75rem;
-    }
-    .hero h1 em {
-        font-style: italic;
-        color: transparent;
-        background: var(--gradient);
-        -webkit-background-clip: text;
-        background-clip: text;
-    }
-    .hero .lede { font-size: clamp(1.125rem, 2vw, 1.5rem); max-width: 56ch; margin-bottom: 2.5rem; }
-    .hero-cta { display: flex; gap: .75rem; flex-wrap: wrap; }
+    ::selection { background: #000; color: #fff; }
 
-    /* scroll hint */
-    .scroll-hint {
-        position: absolute;
-        bottom: 2rem; left: 50%;
-        transform: translateX(-50%);
-        color: var(--text-mute);
-        font-size: .75rem;
-        font-family: 'JetBrains Mono', monospace;
-        letter-spacing: .15em;
-        text-transform: uppercase;
-        animation: float 2.5s ease-in-out infinite;
-    }
-    @keyframes float {
-        0%, 100% { transform: translateX(-50%) translateY(0); opacity: .7; }
-        50% { transform: translateX(-50%) translateY(6px); opacity: 1; }
-    }
-
-    /* ---------- section header ---------- */
-    .section-head {
+    header, footer {
         display: flex;
-        align-items: end;
         justify-content: space-between;
-        gap: 2rem;
-        margin-bottom: 3rem;
-        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: flex-end;
+        font-size: 13px;
     }
-    .section-head .meta { margin-bottom: .5rem; }
-    .section-head h2 { margin: 0; }
-    .section-head .more {
-        color: var(--text-soft);
-        font-size: .9375rem;
-        border-bottom: 1px solid var(--line-strong);
-        padding-bottom: 2px;
-    }
-    .section-head .more:hover { color: var(--accent); border-color: var(--accent); }
+    header { align-items: center; }
+    footer > span { white-space: nowrap; }
 
-    /* ---------- services ---------- */
-    .services-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-        gap: 1px;
-        background: var(--line);
-        border: 1px solid var(--line);
-        border-radius: var(--radius);
-        overflow: hidden;
-    }
-    .service {
-        padding: 2rem;
-        background: var(--ink-1);
-        transition: background .25s var(--easing);
-    }
-    .service:hover { background: var(--ink-2); }
-    .service .num {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: .75rem;
-        color: var(--text-mute);
-        letter-spacing: .1em;
-        margin-bottom: 1rem;
-        display: block;
-    }
-    .service h3 { margin: 0 0 .5rem; font-size: 1.5rem; }
-    .service p { margin: 0; color: var(--text-soft); font-size: .9375rem; }
+    .logo { display: block; width: 64px; height: auto; overflow: visible; }
+    .logo g, .logo path, .logo circle { transform-box: fill-box; }
+    .logo .body { transform-origin: 50% 100%; animation: land .9s .1s both; }
+    .logo .sway, .logo .kick-h { transform-origin: 0 100%; }
+    .logo .sway { animation: sway 2.6s 1.1s infinite; }
+    .logo .forearm { transform-origin: 100% 50%; }
+    .logo .forearm { animation: stretch 8s 1.7s infinite; }
+    .logo #head { transform-origin: 50% 100%; animation: head-in 1s .45s both; }
+    .logo .nod { transform-origin: 50% 100%; animation: lean 8s 1.7s infinite; }
+    .logo:hover .kick-h { animation: wiggle .8s; }
+    .logo:hover .bob { transform-origin: 50% 100%; animation: hop .8s; }
 
-    /* ---------- featured projects ---------- */
-    .projects-strip {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-        gap: 1.5rem;
+    @keyframes land {
+        0%   { transform: translateY(-60%) scale(.94, 1.08); opacity: 0; animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+        10%  { opacity: 1; }
+        30%  { transform: translateY(0) scale(1.1, .82); animation-timing-function: cubic-bezier(.33, 1, .68, 1); }
+        50%  { transform: scale(.95, 1.07); animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+        68%  { transform: scale(1.03, .97); animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+        84%  { transform: scale(.99, 1.01); animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+        100% { transform: none; opacity: 1; }
     }
-    .project-card {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        background: var(--ink-1);
-        border: 1px solid var(--line);
-        border-radius: var(--radius);
-        overflow: hidden;
-        transition: all .35s var(--easing);
-        color: inherit;
+    @keyframes head-in {
+        0%   { transform: translateY(-260%); opacity: 0; animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+        8%   { opacity: 1; }
+        34%  { transform: translateY(0) scale(1.28, .72); animation-timing-function: cubic-bezier(.33, 1, .68, 1); }
+        52%  { transform: translateY(-38%) scale(.9, 1.12); animation-timing-function: cubic-bezier(.32, 0, .67, 0); }
+        66%  { transform: translateY(0) scale(1.12, .88); animation-timing-function: cubic-bezier(.33, 1, .68, 1); }
+        78%  { transform: translateY(-10%) scale(.97, 1.03); animation-timing-function: cubic-bezier(.32, 0, .67, 0); }
+        88%  { transform: translateY(0) scale(1.03, .97); animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+        100% { transform: none; opacity: 1; }
     }
-    .project-card:hover {
-        transform: translateY(-4px);
-        border-color: var(--accent-2);
-        box-shadow: var(--shadow-glow);
-        color: inherit;
+    @keyframes sway {
+        0%   { transform: none; animation-timing-function: cubic-bezier(.33, 1, .68, 1); }
+        25%  { transform: rotate(-7deg); animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+        75%  { transform: rotate(5deg); animation-timing-function: cubic-bezier(.32, 0, .67, 0); }
+        100% { transform: none; }
     }
-    .project-card .cover {
-        aspect-ratio: 16/10;
-        background: linear-gradient(135deg, var(--ink-2), var(--ink-3));
-        background-size: cover;
-        background-position: center;
-        position: relative;
+    @keyframes stretch {
+        0%   { transform: none; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+        8%   { transform: rotate(108deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+        13%  { transform: rotate(98deg); animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+        22%  { transform: rotate(-9deg); animation-timing-function: cubic-bezier(.33, 1, .68, 1); }
+        26%  { transform: rotate(3deg); animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+        29%, 100% { transform: none; }
     }
-    .project-card .cover::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(180deg, transparent 50%, rgba(7,7,13,.7) 100%);
+    @keyframes lean {
+        0%   { transform: none; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+        8%   { transform: translateY(-7%); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+        13%  { transform: translateY(-5%); animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+        22%  { transform: translateY(4%) scale(1.05, .95); animation-timing-function: cubic-bezier(.33, 1, .68, 1); }
+        27%, 100% { transform: none; }
     }
-    .project-card .body { padding: 1.5rem; }
-    .project-card h3 { margin: 0 0 .5rem; font-size: 1.5rem; }
-    .project-card p { margin: 0; color: var(--text-soft); font-size: .9375rem; }
-    .project-card .tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: 1rem; }
-    .project-card .tag {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: .7rem;
-        color: var(--text-mute);
-        padding: .15rem .5rem;
-        border: 1px solid var(--line);
-        border-radius: 4px;
+    @keyframes wiggle {
+        0%, 100% { transform: none; }
+        15% { transform: rotate(-16deg); }
+        35% { transform: rotate(10deg); }
+        55% { transform: rotate(-6deg); }
+        75% { transform: rotate(3deg); }
+    }
+    @keyframes hop {
+        0%, 100% { transform: none; animation-timing-function: cubic-bezier(.33, 1, .68, 1); }
+        12% { transform: scale(1.12, .88); animation-timing-function: cubic-bezier(.33, 1, .68, 1); }
+        38% { transform: translateY(-45%) scale(.92, 1.1); animation-timing-function: cubic-bezier(.32, 0, .67, 0); }
+        62% { transform: translateY(0) scale(1.14, .86); animation-timing-function: cubic-bezier(.33, 1, .68, 1); }
+        80% { transform: translateY(-8%); animation-timing-function: cubic-bezier(.32, 0, .67, 0); }
+        92% { transform: scale(1.03, .97); }
+    }
+    @media (prefers-reduced-motion: reduce) { .logo * { animation: none !important; } }
+
+    h1 {
+        align-self: center;
+        font-weight: 800;
+        font-size: calc((100vw - 2 * var(--pad)) / 4.18);
+        line-height: .82;
+        letter-spacing: -.04em;
+        margin-left: -.06em;
     }
 
-    /* ---------- posts list (compact) ---------- */
-    .post-row {
-        display: grid;
-        grid-template-columns: 100px 1fr auto;
-        gap: 2rem;
-        padding: 1.75rem 0;
-        border-bottom: 1px solid var(--line);
-        align-items: baseline;
-        color: inherit;
-    }
-    .post-row:hover { color: inherit; }
-    .post-row:hover h3 { color: var(--accent); }
-    .post-row .date { color: var(--text-mute); font-family: 'JetBrains Mono', monospace; font-size: .8125rem; }
-    .post-row h3 { margin: 0; font-size: 1.5rem; transition: color .25s var(--easing); }
-    .post-row .arrow { color: var(--text-mute); transition: color .25s var(--easing); }
-    .post-row:hover .arrow { color: var(--accent); }
-    @media (max-width: 600px) {
-        .post-row { grid-template-columns: 1fr; gap: .25rem; padding: 1.25rem 0; }
-    }
+    .bio { max-width: 34rem; font-size: clamp(15px, 1.35vw, 18px); }
+    .bio nav { margin-top: 1.25em; }
 
-    /* ---------- award badge ---------- */
-    .award-badge {
-        position: absolute;
-        top: 1rem; left: 1rem;
-        z-index: 2;
-        display: inline-flex;
-        align-items: center;
-        gap: .35rem;
-        padding: .35rem .65rem;
-        border-radius: 999px;
-        background: linear-gradient(135deg, rgba(255,200,80,.95), rgba(255,140,60,.95));
-        color: #1a1100;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: .7rem;
-        font-weight: 600;
-        letter-spacing: .02em;
-        backdrop-filter: blur(8px);
-        border: 1px solid rgba(255,220,140,.5);
-        box-shadow: 0 4px 16px rgba(255,140,60,.3);
-        max-width: calc(100% - 2rem);
-    }
-    .award-badge svg { flex-shrink: 0; }
+    nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+    a { color: #000; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+    a:hover { text-decoration-thickness: 2px; }
 </style>
-{% endblock %}
+</head>
+<body>
+    <header>
+        <svg class="logo" viewBox="55 35 1095 605" role="img" aria-label="Roberto Bendinelli">
+            <g class="body">
+                <g fill="none" stroke="currentColor" stroke-linejoin="round">
+                    <path stroke-width="260" d="M358 342L526 510"/>
+                    <g stroke-width="130" stroke-linecap="round">
+                        <path d="M526 575H1085V445"/>
+                        <path d="M125 405V575L595 105"/>
+                        <path class="forearm" d="M595 105H425"/>
+                        <g class="sway"><g class="kick-h"><path d="M573 575L946 202L850 105"/></g></g>
+                    </g>
+                </g>
+                <circle cx="526" cy="510" r="130" fill="currentColor"/>
+            </g>
+            <g class="nod"><g class="bob"><circle id="head" cx="185" cy="165" r="130" fill="currentColor"/></g></g>
+        </svg>
+        <span>Lausanne, CH</span>
+    </header>
 
-{% block content %}
-<section class="hero">
-    <div class="wrap">
-        <div class="hero-inner">
-            <span class="pill" data-reveal><span class="pulse"></span>Available for select projects</span>
-            <h1 data-reveal>Hi, I'm Roberto. I build <em>software</em> — sometimes it works.</h1>
-            <p class="lede" data-reveal>Developer &amp; digital creator working on web apps, mobile, immersive tech, and privacy-first systems. Based in Lausanne. Currently exploring the edges of where AI meets useful software.</p>
-            <div class="hero-cta" data-reveal>
-                <a href="/projects" class="btn btn-primary">View my work →</a>
-                <a href="/contact" class="btn btn-ghost">Get in touch</a>
-            </div>
-        </div>
-    </div>
-    <div class="scroll-hint">scroll ↓</div>
-</section>
+    <h1>Roberto<br>Bendinelli</h1>
 
-<section>
-    <div class="wrap">
-        <div class="section-head" data-reveal>
-            <div>
-                <span class="meta">// what I do</span>
-                <h2>Six things I'm <em style="font-family:'Instrument Serif',serif;">good at</em>.</h2>
-            </div>
+    <footer>
+        <div class="bio">
+            <p>Software engineer. I build web, mobile and immersive software, and spend most of my time on privacy systems and on making AI useful.</p>
+            <nav>
+                <a href="mailto:robertobendi@outlook.it">Email</a>
+                <a href="https://github.com/robertobendi">GitHub</a>
+                <a href="https://linkedin.com/in/robertobendi">LinkedIn</a>
+                <a href="https://twitter.com/robbendinelli">X</a>
+            </nav>
         </div>
-        <div class="services-grid" data-reveal>
-            <div class="service"><span class="num">01</span><h3>Web Development</h3><p>Modern web apps with React, Vue, and Vite. Performance and UX over framework loyalty.</p></div>
-            <div class="service"><span class="num">02</span><h3>Mobile Development</h3><p>React Native and Capacitor apps. Native is faster — this is more fun.</p></div>
-            <div class="service"><span class="num">03</span><h3>Full-Stack</h3><p>Frontend, backend, deploy. The whole stack, from the database up to the favicon.</p></div>
-            <div class="service"><span class="num">04</span><h3>VR &amp; Immersive</h3><p>Unity / Oculus / WebXR. Sometimes I get motion sick. Worth it.</p></div>
-            <div class="service"><span class="num">05</span><h3>Backend &amp; APIs</h3><p>Scalable services and clean REST. GraphQL on request. SQL by default.</p></div>
-            <div class="service"><span class="num">06</span><h3>Blockchain &amp; Privacy</h3><p>Zero-knowledge proofs, decentralized systems. No, I won't shill your token.</p></div>
-        </div>
-    </div>
-</section>
-
-<section>
-    <div class="wrap">
-        <div class="section-head" data-reveal>
-            <div>
-                <span class="meta">// selected work</span>
-                <h2>Things I've shipped.</h2>
-            </div>
-            <a href="/projects" class="more">All projects →</a>
-        </div>
-        <div class="projects-strip">
-            <a class="project-card" href="/projects/nodepass" data-reveal>
-                <span class="award-badge">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-                    1st · SBB Prize · LauzHack 2025
-                </span>
-                <div class="cover" style="background-image:linear-gradient(135deg,#6ea8ff22,#b48bff22),url('/uploads/projects/nodepass.webp');"></div>
-                <div class="body">
-                    <h3>NodePass</h3>
-                    <p>A blockchain-based anonymous ticketing system for public transport. NFC verification with full passenger privacy.</p>
-                    <div class="tags"><span class="tag">React</span><span class="tag">NFC</span><span class="tag">Blockchain</span></div>
-                </div>
-            </a>
-            <a class="project-card" href="/projects/aether" data-reveal>
-                <div class="cover" style="background-image:linear-gradient(135deg,#b48bff22,#ff7ad922),url('/uploads/projects/aether.webp');"></div>
-                <div class="body">
-                    <h3>Aether</h3>
-                    <p>Privacy-first event ticketing on Mina Protocol. ZK proofs validate tickets without revealing identity.</p>
-                    <div class="tags"><span class="tag">ZK Proofs</span><span class="tag">Mina</span><span class="tag">Cryptography</span></div>
-                </div>
-            </a>
-            <a class="project-card" href="/projects/lidarxp" data-reveal>
-                <div class="cover" style="background-image:linear-gradient(135deg,#6ea8ff22,#ff7ad922),url('/uploads/projects/lidarxp.webp');"></div>
-                <div class="body">
-                    <h3>LidarXP</h3>
-                    <p>VR app turning LiDAR &amp; video into interactive 3D environments — accident reconstruction, multi-user.</p>
-                    <div class="tags"><span class="tag">Unity</span><span class="tag">Oculus</span><span class="tag">LiDAR</span></div>
-                </div>
-            </a>
-        </div>
-    </div>
-</section>
-
-{% if recent_posts is defined and recent_posts|length > 0 %}
-<section>
-    <div class="wrap">
-        <div class="section-head" data-reveal>
-            <div>
-                <span class="meta">// writing</span>
-                <h2>From the blog.</h2>
-            </div>
-            <a href="/blog" class="more">All posts →</a>
-        </div>
-        <div data-reveal>
-            {% for post in recent_posts|slice(0, 4) %}
-                <a class="post-row" href="/blog/{{ post.slug }}">
-                    <span class="date">{{ (post.publishAt ?? post.createdAt)|date('M j, Y') }}</span>
-                    <h3>{{ post.field('title', '(untitled)') }}</h3>
-                    <span class="arrow">→</span>
-                </a>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-{% endif %}
-
-{% endblock %}
+        <span>New site soon</span>
+    </footer>
+    <script>document.getElementById('head').style.fill = 'oklch(65% 0.25 ' + Math.floor(Math.random() * 360) + ')';</script>
+</body>
+</html>
