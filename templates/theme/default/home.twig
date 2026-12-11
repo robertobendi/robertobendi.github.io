@@ -55,6 +55,8 @@
     .ready .logo .nod { animation: lean 8s 1.7s infinite; }
     .logo:hover .kick-h { animation: wiggle .8s; }
     .logo:hover .bob { transform-origin: 50% 100%; animation: hop .8s; }
+    .logo.hop .kick-h { animation: wiggle .8s; }
+    .logo.hop .bob { transform-origin: 50% 100%; animation: hop .8s; }
 
     @keyframes land {
         0%   { transform: translateY(-60%) scale(.94, 1.08); opacity: 0; animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
@@ -203,12 +205,14 @@
         function col(dl, dc) { return 'oklch(' + (base[0] + dl) + '% ' + Math.max(0, base[1] + dc) + ' ' + base[2] + ')'; }
         var root = document.documentElement, head = document.getElementById('head'), tween = 0;
         var paint = [function () { head.style.fill = col(0, 0); }];
+        var logo = document.querySelector('.logo'), pops = [function () { logo.classList.remove('hop'); void logo.getBBox(); logo.classList.add('hop'); }];
         paint[0]();
 
         addEventListener('click', function (e) {
             if (e.target.closest('a')) return;
             var k; do { k = Math.floor(Math.random() * palette.length); } while (k === idx);
             idx = k;
+            pops.forEach(function (f) { f(e); });
             var from = base.slice(), to = palette[k], dh = ((to[2] - from[2] + 540) % 360) - 180;
             var dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650, t0 = performance.now();
             cancelAnimationFrame(tween);
@@ -279,6 +283,14 @@
         function ink() {
             var R = 160, LIFE = 950, PAPER = 'oklch(98.5% 0.008 85)', INK = col(0, 0);
             paint.push(function () { INK = col(0, 0); kick(); });
+            var rings = [], RING = 700;
+            pops.push(function (e) {
+                if (!root.classList.contains('ready')) return;
+                var now = performance.now(), px = e.clientX + scrollX, py = e.clientY + scrollY, r0 = inside ? R * Math.max(rad, .2) * .9 : 20;
+                rings.push({ x: px, y: py, t: now, w: 44, r0: r0, r: 260 }, { x: px, y: py, t: now + 110, w: 16, r0: r0, r: 380 });
+                if (inside) { rad *= .5; vr = .2; }
+                kick();
+            });
             var cv = document.createElement('canvas'), ctx = cv.getContext('2d');
             cv.className = 'trail';
             cv.setAttribute('aria-hidden', 'true');
@@ -353,6 +365,12 @@
                 var L = Infinity, T = Infinity, Rr = -Infinity, B = -Infinity;
                 function grow(px, py, m) { L = Math.min(L, px - m); T = Math.min(T, py - m); Rr = Math.max(Rr, px + m); B = Math.max(B, py + m); }
                 if (k > .005) grow(x, y, rx + 2);
+                rings = rings.filter(function (g) { return now - g.t < RING; });
+                rings.forEach(function (g) {
+                    var a = Math.max(0, (now - g.t) / RING), e = 1 - Math.pow(1 - a, 3);
+                    g.cr = g.r0 + g.r * e; g.cw = g.w * (1 - a); g.on = now >= g.t;
+                    if (g.on) grow(g.x, g.y, g.cr + g.cw / 2 + 2);
+                });
                 segs.forEach(function (s) { var m = s.w / 2 + 2; grow(s.x0, s.y0, m); grow(s.cx, s.cy, m); grow(s.x1, s.y1, m); });
                 var cur = Rr > L ? [L, T, Rr - L, B - T] : null;
                 if (dirty) ctx.clearRect(dirty[0], dirty[1], dirty[2], dirty[3]);
@@ -369,13 +387,18 @@
                         ctx.stroke();
                     });
                     if (k > .005) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, ang, 0, Math.PI * 2); ctx.fill(); }
+                    rings.forEach(function (g) {
+                        if (!g.on) return;
+                        ctx.lineWidth = g.cw;
+                        ctx.beginPath(); ctx.arc(g.x, g.y, g.cr, 0, Math.PI * 2); ctx.stroke();
+                    });
                     ctx.globalCompositeOperation = 'source-atop';
                     ctx.fillStyle = PAPER;
                     glyphs.forEach(function (g) { ctx.fillText(g.c, g.x, g.y); });
                 }
 
                 var moving = sp > .02 || Math.abs(tx - x) > .1 || Math.abs(ty - y) > .1 || Math.abs(rt - rad) > .002 || Math.abs(vr) > .002;
-                raf = moving || segs.length ? requestAnimationFrame(step) : 0;
+                raf = moving || segs.length || rings.length ? requestAnimationFrame(step) : 0;
             }
         }
     })();
