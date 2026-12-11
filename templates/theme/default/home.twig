@@ -331,7 +331,7 @@
                 var sp = Math.hypot(vx, vy), st = Math.min(.3, sp * .01), k = Math.max(0, rad);
                 var rx = R * k * (1 + st), ry = R * k * (1 - st * .5), ang = Math.atan2(vy, vx);
                 if (k > .05) trail(x, y, 2 * ry * .82, now);
-                while (segs.length && now - segs[0].t > LIFE) segs.shift();
+                while (segs.length && now - segs[0].t >= LIFE) segs.shift();
 
                 var L = Infinity, T = Infinity, Rr = -Infinity, B = -Infinity;
                 function grow(px, py, m) { L = Math.min(L, px - m); T = Math.min(T, py - m); Rr = Math.max(Rr, px + m); B = Math.max(B, py + m); }
