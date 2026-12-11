@@ -283,12 +283,12 @@
         function ink() {
             var R = 160, LIFE = 950, PAPER = 'oklch(98.5% 0.008 85)', INK = col(0, 0);
             paint.push(function () { INK = col(0, 0); kick(); });
-            var rings = [], RING = 700;
+            var rings = [], RING = 450;
             pops.push(function (e) {
                 if (!root.classList.contains('ready')) return;
                 var now = performance.now(), px = e.clientX + scrollX, py = e.clientY + scrollY, r0 = inside ? R * Math.max(rad, .2) * .9 : 20;
-                rings.push({ x: px, y: py, t: now, w: 44, r0: r0, r: 260 }, { x: px, y: py, t: now + 110, w: 16, r0: r0, r: 380 });
-                if (inside) { rad *= .5; vr = .2; }
+                rings.push({ x: px, y: py, t: now, w: 14, r0: r0, r: 110 });
+                if (inside) { rad *= .4; vr = .26; }
                 kick();
             });
             var cv = document.createElement('canvas'), ctx = cv.getContext('2d');
