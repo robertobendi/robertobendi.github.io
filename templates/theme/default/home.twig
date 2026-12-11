@@ -283,12 +283,9 @@
         function ink() {
             var R = 160, LIFE = 950, PAPER = 'oklch(98.5% 0.008 85)', INK = col(0, 0);
             paint.push(function () { INK = col(0, 0); kick(); });
-            var rings = [], RING = 450;
-            pops.push(function (e) {
-                if (!root.classList.contains('ready')) return;
-                var now = performance.now(), px = e.clientX + scrollX, py = e.clientY + scrollY, r0 = inside ? R * Math.max(rad, .2) * .9 : 20;
-                rings.push({ x: px, y: py, t: now, w: 14, r0: r0, r: 110 });
-                if (inside) { rad *= .4; vr = .26; }
+            pops.push(function () {
+                if (!inside || !root.classList.contains('ready')) return;
+                rad *= .4; vr = .26;
                 kick();
             });
             var cv = document.createElement('canvas'), ctx = cv.getContext('2d');
@@ -365,12 +362,6 @@
                 var L = Infinity, T = Infinity, Rr = -Infinity, B = -Infinity;
                 function grow(px, py, m) { L = Math.min(L, px - m); T = Math.min(T, py - m); Rr = Math.max(Rr, px + m); B = Math.max(B, py + m); }
                 if (k > .005) grow(x, y, rx + 2);
-                rings = rings.filter(function (g) { return now - g.t < RING; });
-                rings.forEach(function (g) {
-                    var a = Math.max(0, (now - g.t) / RING), e = 1 - Math.pow(1 - a, 3);
-                    g.cr = g.r0 + g.r * e; g.cw = g.w * (1 - a); g.on = now >= g.t;
-                    if (g.on) grow(g.x, g.y, g.cr + g.cw / 2 + 2);
-                });
                 segs.forEach(function (s) { var m = s.w / 2 + 2; grow(s.x0, s.y0, m); grow(s.cx, s.cy, m); grow(s.x1, s.y1, m); });
                 var cur = Rr > L ? [L, T, Rr - L, B - T] : null;
                 if (dirty) ctx.clearRect(dirty[0], dirty[1], dirty[2], dirty[3]);
@@ -387,18 +378,13 @@
                         ctx.stroke();
                     });
                     if (k > .005) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, ang, 0, Math.PI * 2); ctx.fill(); }
-                    rings.forEach(function (g) {
-                        if (!g.on) return;
-                        ctx.lineWidth = g.cw;
-                        ctx.beginPath(); ctx.arc(g.x, g.y, g.cr, 0, Math.PI * 2); ctx.stroke();
-                    });
                     ctx.globalCompositeOperation = 'source-atop';
                     ctx.fillStyle = PAPER;
                     glyphs.forEach(function (g) { ctx.fillText(g.c, g.x, g.y); });
                 }
 
                 var moving = sp > .02 || Math.abs(tx - x) > .1 || Math.abs(ty - y) > .1 || Math.abs(rt - rad) > .002 || Math.abs(vr) > .002;
-                raf = moving || segs.length || rings.length ? requestAnimationFrame(step) : 0;
+                raf = moving || segs.length ? requestAnimationFrame(step) : 0;
             }
         }
     })();
