@@ -199,10 +199,26 @@
     <script>
     (function () {
         var palette = [[52, .16, 264], [58, .14, 38], [48, .07, 165], [44, .09, 345], [26, .02, 265]];
-        var base = palette[Math.floor(Math.random() * palette.length)];
+        var idx = Math.floor(Math.random() * palette.length), base = palette[idx].slice();
         function col(dl, dc) { return 'oklch(' + (base[0] + dl) + '% ' + Math.max(0, base[1] + dc) + ' ' + base[2] + ')'; }
-        var root = document.documentElement;
-        document.getElementById('head').style.fill = col(0, 0);
+        var root = document.documentElement, head = document.getElementById('head'), tween = 0;
+        var paint = [function () { head.style.fill = col(0, 0); }];
+        paint[0]();
+
+        addEventListener('click', function (e) {
+            if (e.target.closest('a')) return;
+            var k; do { k = Math.floor(Math.random() * palette.length); } while (k === idx);
+            idx = k;
+            var from = base.slice(), to = palette[k], dh = ((to[2] - from[2] + 540) % 360) - 180;
+            var dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650, t0 = performance.now();
+            cancelAnimationFrame(tween);
+            (function frame(now) {
+                var t = dur ? Math.min(1, (now - t0) / dur) : 1, e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+                base = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e, (from[2] + dh * e + 360) % 360];
+                paint.forEach(function (f) { f(); });
+                if (t < 1) tween = requestAnimationFrame(frame);
+            })(t0);
+        });
 
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) { root.classList.add('ready'); return; }
         root.classList.add('js');
@@ -262,6 +278,7 @@
 
         function ink() {
             var R = 160, LIFE = 950, PAPER = 'oklch(98.5% 0.008 85)', INK = col(0, 0);
+            paint.push(function () { INK = col(0, 0); kick(); });
             var cv = document.createElement('canvas'), ctx = cv.getContext('2d');
             cv.className = 'trail';
             cv.setAttribute('aria-hidden', 'true');
